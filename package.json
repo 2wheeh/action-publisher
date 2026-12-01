@@ -1,0 +1,59 @@
+{
+  "name": "action-publisher",
+  "version": "0.1.0",
+  "description": "Idempotent release CLI for GitHub Actions with Changesets: semver tags, floating major tags, and GitHub Releases",
+  "keywords": [
+    "changesets",
+    "git-tags",
+    "github-actions",
+    "release",
+    "semver"
+  ],
+  "homepage": "https://github.com/2wheeh/action-publisher#readme",
+  "bugs": {
+    "url": "https://github.com/2wheeh/action-publisher/issues"
+  },
+  "license": "MIT",
+  "author": "Wonhee Lee",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/2wheeh/action-publisher"
+  },
+  "bin": {
+    "action-publisher": "./dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "vp pack",
+    "check": "vp check",
+    "test": "vp test run",
+    "lint": "vp lint",
+    "fmt": "vp fmt",
+    "changeset": "changeset",
+    "version": "changeset version",
+    "release": "vp pack && changeset publish"
+  },
+  "dependencies": {
+    "incur": "^0.11.0"
+  },
+  "devDependencies": {
+    "@changesets/changelog-github": "^2.0.0",
+    "@changesets/cli": "^3.1.0",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3",
+    "vite-plus": "^1.8.0"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@10.34.9"
+}
