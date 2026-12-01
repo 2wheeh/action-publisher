@@ -126,19 +126,14 @@ afterEach(async () => {
 });
 
 describe('publish integration', () => {
-  it('creates annotated tag, updates floating major tag, creates Release, and emits New tag via CLI', async () => {
+  it('creates annotated tag, updates floating major tag, and creates Release via CLI', async () => {
     const harness = await createGitHarness('0.1.0');
     const sha010 = await harness.setVersion(
       '0.1.0',
       '# @acme/demo-action\n\n## 0.1.0\n\n### Minor Changes\n\n- First release\n',
     );
     const api = createFakeGitHubApi();
-    const emittedTags: string[] = [];
-
-    const cli = createCli({
-      fetch: api.fetchMock,
-      onNewTag: (tag) => emittedTags.push(tag),
-    });
+    const cli = createCli({ fetch: api.fetchMock });
 
     let stdout = '';
     await cli.serve(['--cwd', harness.workDir], {
@@ -147,28 +142,22 @@ describe('publish integration', () => {
       exit: () => {},
     });
 
-    expect(emittedTags).toEqual(['v0.1.0']);
     expect(stdout).toContain('tag: v0.1.0');
+    expect(stdout).not.toContain('New tag:');
     expect(await git(['cat-file', '-t', 'refs/tags/v0.1.0'], harness.remoteDir)).toBe('tag');
     expect(await Git.getRemoteTagCommitSha('v0.1.0', { cwd: harness.workDir })).toBe(sha010);
     expect(await Git.getRemoteTagCommitSha('v0', { cwd: harness.workDir })).toBe(sha010);
     expect(api.releases.get('v0.1.0')?.body).toBe('### Minor Changes\n\n- First release');
 
-    // Re-running on same version is a no-op and does NOT emit New tag
-    const rerunTags: string[] = [];
-    const rerunCli = createCli({
-      fetch: api.fetchMock,
-      onNewTag: (tag) => rerunTags.push(tag),
-    });
+    // Re-running on same version is a no-op
     let jsonOut = '';
-    await rerunCli.serve(['--cwd', harness.workDir, '--json'], {
+    await cli.serve(['--cwd', harness.workDir, '--json'], {
       env: { GITHUB_TOKEN: 'ghs_test', GITHUB_REPOSITORY: 'acme/demo-action' },
       stdout: (chunk) => (jsonOut += chunk),
       exit: () => {},
     });
 
     const parsed = JSON.parse(jsonOut) as publish.Result;
-    expect(rerunTags).toEqual([]);
     expect(parsed.versionTag.status).toBe('skipped');
     expect(parsed.majorTag).toEqual({
       status: 'skipped',

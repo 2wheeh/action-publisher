@@ -4,7 +4,7 @@ Idempotent release CLI for GitHub Action repositories using [Changesets](https:/
 
 ## Features
 
-1. **Annotated SemVer tag (`vX.Y.Z`)**: Reads `package.json#version`, creates and pushes an annotated git tag, and prints `New tag: vX.Y.Z` to stdout for `changesets/action@v1` compatibility.
+1. **Annotated SemVer tag (`vX.Y.Z`)**: Reads `package.json#version` and creates & pushes an annotated git tag.
 2. **Safe floating major tag (`v0`, `v1`, ...)**: Inspects remote SemVer tags (`git ls-remote --tags --refs`) and force-updates the floating major tag **only when the version is the latest stable release (`^v\d+\.\d+\.\d+$`) in that major** — never overwriting it for prereleases or older backport releases.
 3. **GitHub Release via REST API**: Extracts the matching version section from `CHANGELOG.md` (falling back to GitHub's `generate_release_notes: true`) and creates a GitHub Release with `prerelease: true` when applicable — zero `gh` CLI dependency.
 4. **Idempotent partial-failure recovery**: Reconciles all 3 stages independently so re-running after a partial failure completes only missing stages, and regular pushes to `main` are safe no-ops.
@@ -25,6 +25,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
   pull-requests: write
@@ -33,7 +37,7 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
@@ -51,6 +55,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
 
+> **Note:** Because `action-publisher` manages GitHub Releases directly and does not emit `New tag:` markers to stdout, `changesets/action@v1` will not attempt a duplicate release (no `createGithubReleases: false` needed) and its `outputs.published` stays `false`. If a downstream step needs structured publish status, run `action-publisher --json` in a separate step guarded by `if: steps.changesets.outputs.hasChangesets == 'false'`.
+
 ## CLI Options
 
 ```text
@@ -60,9 +66,10 @@ action-publisher [options]
   --remote <name>       Git remote name (default: "origin")
   --no-major-tag        Disable floating major tag (v0/v1/...) update
   --no-github-release   Skip GitHub Release creation
-  --dry-run             Print planned actions without pushing tags or creating releases
-  -v, --version         Show CLI version
-  -h, --help            Show this help message
+  --dry-run             Plan actions without pushing tags or creating releases
+  --json                Output structured JSON
+  --version             Show CLI version
+  --help                Show help
 ```
 
 ## Programmatic API
