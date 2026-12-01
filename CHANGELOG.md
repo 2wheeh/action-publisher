@@ -1,5 +1,13 @@
 # action-publisher
 
+## 0.2.1
+
+### Patch Changes
+
+- [`b47cd38`](https://github.com/2wheeh/action-publisher/commit/b47cd386df27ff0d68535f6ff4a2eeee1968ed0b) Thanks [@2wheeh](https://github.com/2wheeh)! - Updated the `README.md` workflow example to use `changesets/action@v2` (`version-script`, `publish-script`, and `outputs.has-changesets`).
+
+- [#4](https://github.com/2wheeh/action-publisher/pull/4) [`92c64f4`](https://github.com/2wheeh/action-publisher/commit/92c64f46596f434ffa5fbe8bea161127b2037a01) Thanks [@2wheeh](https://github.com/2wheeh)! - Fixed `publish` triggering a missing `CHANGESETS_OUTPUT` warning under `changesets/action@v2` by creating an empty file at `CHANGESETS_OUTPUT` when set (non-destructively, skipped on `--dry-run`).
+
 ## 0.2.0
 
 ### Minor Changes
