@@ -6,8 +6,6 @@ import { publish } from './core/Publish.js';
 import * as Semver from './core/Semver.js';
 
 export function createCli(deps: createCli.Deps = {}) {
-  const onNewTag = deps.onNewTag ?? ((tag: string) => console.log(`New tag: ${tag}`));
-
   return Cli.create('action-publisher', {
     version: packageJson.version,
     description:
@@ -15,8 +13,14 @@ export function createCli(deps: createCli.Deps = {}) {
     options: z.object({
       cwd: z.string().default('.').describe('Target package directory'),
       remote: z.string().default('origin').describe('Git remote name'),
-      majorTag: z.boolean().default(true).describe('Update floating major tag (v0, v1, ...)'),
-      githubRelease: z.boolean().default(true).describe('Create GitHub Release via REST API'),
+      majorTag: z
+        .boolean()
+        .default(true)
+        .describe('Update floating major tag v0/v1/... (disable with --no-major-tag)'),
+      githubRelease: z
+        .boolean()
+        .default(true)
+        .describe('Create GitHub Release via REST API (disable with --no-github-release)'),
       dryRun: z.boolean().default(false).describe('Plan actions without pushing or releasing'),
     }),
     env: z.object({
@@ -26,7 +30,7 @@ export function createCli(deps: createCli.Deps = {}) {
       GITHUB_API_URL: z.string().optional().describe('GitHub API base URL'),
     }),
     async run(c) {
-      const result = await publish({
+      return publish({
         cwd: c.options.cwd,
         remote: c.options.remote,
         majorTag: c.options.majorTag,
@@ -35,12 +39,6 @@ export function createCli(deps: createCli.Deps = {}) {
         env: c.env,
         fetch: deps.fetch,
       });
-
-      if (!c.formatExplicit && result.versionTag.status === 'created') {
-        onNewTag(result.tag);
-      }
-
-      return result;
     },
   });
 }
@@ -48,7 +46,6 @@ export function createCli(deps: createCli.Deps = {}) {
 export declare namespace createCli {
   type Deps = {
     fetch?: GitHub.FetchFn;
-    onNewTag?: (tag: string) => void;
   };
 }
 

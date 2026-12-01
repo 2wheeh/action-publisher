@@ -47,6 +47,16 @@ describe('GitHub', () => {
       owner: 'acme',
       repo: 'demo-action',
     });
+    expect(GitHub.parseRepository('git+https://github.com/acme/demo-action.git')).toEqual({
+      owner: 'acme',
+      repo: 'demo-action',
+    });
+    expect(GitHub.parseRepository('git+ssh://git@github.example.com/acme/demo-action.git')).toEqual(
+      {
+        owner: 'acme',
+        repo: 'demo-action',
+      },
+    );
     expect(GitHub.parseRepository('git@github.com:acme/demo-action.git')).toEqual({
       owner: 'acme',
       repo: 'demo-action',

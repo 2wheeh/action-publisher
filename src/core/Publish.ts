@@ -68,7 +68,7 @@ export async function publish(options: publish.Options = {}): Promise<publish.Re
   } else {
     const major = Semver.majorTag(stable);
     const candidates = new Set(await Git.listRemoteStableTags(major, { cwd, remote }));
-    if (dryRun && versionTag.status === 'planned') candidates.add(tag);
+    candidates.add(tag);
 
     const latest = [...candidates]
       .map((candidate) => ({ tag: candidate, semver: Semver.parseStable(candidate)! }))

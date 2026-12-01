@@ -23,7 +23,7 @@ export type Repository = {
 export type FetchFn = typeof globalThis.fetch;
 
 export function parseRepository(input: string): Repository | undefined {
-  const trimmed = input.trim();
+  const trimmed = input.trim().replace(/^git\+/, '');
   if (!trimmed) return undefined;
 
   const slug = /^([A-Za-z0-9._-]+)\/([A-Za-z0-9._-]+?)(?:\.git)?$/.exec(trimmed);
