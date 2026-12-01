@@ -2,9 +2,26 @@
 'action-publisher': minor
 ---
 
-Decouple `action-publisher` from `changesets/action`'s `publish:` hook for cleaner 2-step workflows:
+**Breaking:** Removed `New tag:` stdout emission from the CLI and removed the `onNewTag` option from `createCli`. Run `action-publisher` as a separate step after `changesets/action@v1` when `hasChangesets == 'false'` instead of passing it to `publish:`, and remove `onNewTag` from `createCli` calls.
 
-- Remove raw `New tag:` stdout emission and `createCli`'s `onNewTag` option so `incur` structured output stays clean and avoids 422 duplicate-release conflicts with `changesets/action`.
-- Document `--no-major-tag` and `--no-github-release` directly in CLI `--help` option descriptions and update README with the 2-step `changesets/action@v1` workflow.
-- Always include the current stable tag in floating major tag candidates to guard against remote `ls-remote` consistency lag immediately after `git push`.
-- Support `git+https://` and `git+ssh://` repository URLs in `GitHub.parseRepository`.
+```diff
+ - uses: changesets/action@v1
++  id: changesets
+   with:
+     version: vp run --no-cache version
+-    publish: vp exec action-publisher
+   env:
+     GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
++
++- if: steps.changesets.outputs.hasChangesets == 'false'
++  run: vp exec action-publisher
++  env:
++    GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+```
+
+```diff
+ const cli = createCli({
+   fetch,
+-  onNewTag: (tag) => console.log(tag),
+ });
+```
