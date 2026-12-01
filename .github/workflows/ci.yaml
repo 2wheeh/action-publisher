@@ -4,12 +4,17 @@ on:
   push:
     branches: [main]
   pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   verify:
+    name: Verify
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - uses: voidzero-dev/setup-vp@v1
         with:
@@ -26,3 +31,8 @@ jobs:
 
       - name: Build package
         run: vp pack
+
+      - name: Smoke ESM export and CLI
+        run: |
+          node --input-type=module --eval "await import('./dist/index.js')"
+          ./dist/cli.js --version
