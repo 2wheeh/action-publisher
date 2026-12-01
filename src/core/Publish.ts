@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { appendFile, mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'incur';
 import * as Git from './Git.js';
@@ -143,6 +143,12 @@ export async function publish(options: publish.Options = {}): Promise<publish.Re
         }
       }
     }
+  }
+
+  const changesetsOutput = env.CHANGESETS_OUTPUT?.trim();
+  if (!dryRun && changesetsOutput) {
+    await mkdir(path.dirname(changesetsOutput), { recursive: true });
+    await appendFile(changesetsOutput, '', 'utf8');
   }
 
   return { version: semver.raw, tag, dryRun, versionTag, majorTag, release };

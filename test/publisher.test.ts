@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { access, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
@@ -322,5 +322,42 @@ describe('publish integration', () => {
     expect(
       await Git.getRemoteTagCommitSha('v2', { cwd: harness.workDir, remote: 'upstream' }),
     ).toBeUndefined();
+  });
+
+  it('touches CHANGESETS_OUTPUT non-destructively when set, and skips it on dry-run', async () => {
+    const harness = await createGitHarness('0.5.0');
+    const outputFile = path.join(harness.workDir, '.tmp', 'changesets-output.ndjson');
+    const cli = createCli();
+
+    // Dry-run does not create the file
+    await cli.serve(['--cwd', harness.workDir, '--no-github-release', '--dry-run', '--json'], {
+      env: { CHANGESETS_OUTPUT: outputFile },
+      stdout: () => {},
+      exit: () => {},
+    });
+    await expect(access(outputFile)).rejects.toThrow();
+
+    // Real run creates an empty file so changesets/action@v2 reads [] without warning
+    await cli.serve(['--cwd', harness.workDir, '--no-github-release', '--json'], {
+      env: { CHANGESETS_OUTPUT: outputFile },
+      stdout: () => {},
+      exit: () => {},
+    });
+    expect(await readFile(outputFile, 'utf8')).toBe('');
+
+    // Preserves any existing content if another tool wrote to CHANGESETS_OUTPUT
+    await writeFile(
+      outputFile,
+      '{"packageName":"@acme/other","tag":"@acme/other@1.0.0"}\n',
+      'utf8',
+    );
+    await cli.serve(['--cwd', harness.workDir, '--no-github-release', '--json'], {
+      env: { CHANGESETS_OUTPUT: outputFile },
+      stdout: () => {},
+      exit: () => {},
+    });
+    expect(await readFile(outputFile, 'utf8')).toBe(
+      '{"packageName":"@acme/other","tag":"@acme/other@1.0.0"}\n',
+    );
   });
 });
