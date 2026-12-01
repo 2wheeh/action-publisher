@@ -28,6 +28,7 @@ export function createCli(deps: createCli.Deps = {}) {
       GH_TOKEN: z.string().optional().describe('Fallback GitHub token'),
       GITHUB_REPOSITORY: z.string().optional().describe('GitHub repository slug (owner/repo)'),
       GITHUB_API_URL: z.string().optional().describe('GitHub API base URL'),
+      CHANGESETS_OUTPUT: z.string().optional().describe('Changesets v2 output file path'),
     }),
     async run(c) {
       return publish({
