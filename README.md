@@ -17,8 +17,6 @@ pnpm add -D action-publisher
 
 ## Usage with `changesets/action@v1`
 
-Let `changesets/action` manage **Version Packages PRs** only, and run `action-publisher` as an independent step when no pending changesets remain (`hasChangesets == 'false'`):
-
 ```yaml
 name: Release
 
@@ -50,20 +48,14 @@ jobs:
       - run: vp install --frozen-lockfile
 
       - uses: changesets/action@v1
-        id: changesets
         with:
           version: vp run --no-cache version
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - if: steps.changesets.outputs.hasChangesets == 'false'
-        run: vp exec action-publisher
+          publish: vp exec action-publisher
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-> **Why `if: steps.changesets.outputs.hasChangesets == 'false'`?**
-> When pending changesets exist, `changesets/action` switches the local working tree to the `changeset-release/main` branch to open or update the Version Packages PR. Guarding the second step ensures `action-publisher` only runs on `main` after the Version Packages PR is merged (and safely no-ops on regular pushes).
+> **Note:** Because `action-publisher` manages GitHub Releases directly and does not emit `New tag:` markers to stdout, `changesets/action@v1` will not attempt a duplicate release (no `createGithubReleases: false` needed) and its `outputs.published` stays `false`. If a downstream step needs structured publish status, run `action-publisher --json` in a separate step guarded by `if: steps.changesets.outputs.hasChangesets == 'false'`.
 
 ## CLI Options
 
