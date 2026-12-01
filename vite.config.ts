@@ -26,6 +26,6 @@ export default defineConfig({
   fmt: {
     singleQuote: true,
     semi: true,
-    ignorePatterns: ['dist/**', 'pnpm-lock.yaml'],
+    ignorePatterns: ['dist/**', 'pnpm-lock.yaml', 'CHANGELOG.md'],
   },
 });
