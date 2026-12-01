@@ -37,10 +37,10 @@ jobs:
           vp pack
 
       - name: Create Version Packages PR or publish to npm
-        uses: changesets/action@v1
+        uses: changesets/action@v2
         with:
-          version: vp exec changeset version
-          publish: vp exec changeset publish
+          version-script: vp exec changeset version
+          publish-script: vp exec changeset publish
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_TOKEN: ''
