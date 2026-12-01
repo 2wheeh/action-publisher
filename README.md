@@ -1,6 +1,6 @@
 # action-publisher
 
-Idempotent release CLI for GitHub Action repositories using [Changesets](https://github.com/changesets/changesets) (`changesets/action@v1`).
+Idempotent release CLI for GitHub Action repositories using [Changesets](https://github.com/changesets/changesets) (`changesets/action@v2`).
 
 ## Features
 
@@ -15,7 +15,7 @@ Idempotent release CLI for GitHub Action repositories using [Changesets](https:/
 pnpm add -D action-publisher
 ```
 
-## Usage with `changesets/action@v1`
+## Usage with `changesets/action@v2`
 
 ```yaml
 name: Release
@@ -47,15 +47,15 @@ jobs:
 
       - run: vp install --frozen-lockfile
 
-      - uses: changesets/action@v1
+      - uses: changesets/action@v2
         with:
-          version: vp run --no-cache version
-          publish: vp exec action-publisher
+          version-script: vp run --no-cache version
+          publish-script: vp exec action-publisher
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-> **Note:** Because `action-publisher` manages GitHub Releases directly and does not emit `New tag:` markers to stdout, `changesets/action@v1` will not attempt a duplicate release (no `createGithubReleases: false` needed) and its `outputs.published` stays `false`. If a downstream step needs structured publish status, run `action-publisher --json` in a separate step guarded by `if: steps.changesets.outputs.hasChangesets == 'false'`.
+> **Note:** Because `action-publisher` manages git tags and GitHub Releases directly without writing to `CHANGESETS_OUTPUT`, `changesets/action@v2` will not attempt duplicate tags or releases and its `outputs.published` stays `false`. If a downstream step needs structured publish status, run `action-publisher --json` in a separate step guarded by `if: steps.changesets.outputs.has-changesets == 'false'`.
 
 ## CLI Options
 
